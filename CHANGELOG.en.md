@@ -1,3 +1,11 @@
+## 0.2.2 · 2026-12-13
+
+Gemma also with the model in the llama.cpp cache, and on Intel Macs without Homebrew.
+
+### Improvements
+- **Gemma model found in the llama.cpp cache too**: ~/.cache/huggingface/hub (recent versions) and ~/Library/Caches/llama.cpp, after the Cotypist and Type with me folders.
+- **llama-completion found in ~/.local/llama.cpp and ~/.local/bin too**, where the Intel build of llama.cpp is unpacked (Homebrew no longer installs on Intel Macs).
+
 ## 0.2.1 · 2026-11-24
 
 A new look: the shapes, colors and motion of Sguardo, the design system shared by our apps.

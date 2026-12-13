@@ -20,7 +20,7 @@ struct SettingsView: View {
                        okText: L("disponibile"), koText: L("non disponibile: attivala in Impostazioni di Sistema"))
                 SGDivider()
                 status("llama.cpp", ok: GemmaEngine.findBinary() != nil,
-                       okText: L("trovato"), koText: L("non trovato: brew install llama.cpp"))
+                       okText: L("trovato"), koText: L("non trovato: brew install llama.cpp, o sui Mac Intel la build macos-x64 in ~/.local/llama.cpp"))
                 SGDivider()
                 status(L("Modello Gemma"), ok: GemmaEngine.findModel() != nil,
                        okText: (GemmaEngine.findModel() as NSString?)?.lastPathComponent ?? "",

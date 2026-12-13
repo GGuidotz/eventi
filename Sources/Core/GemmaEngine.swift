@@ -36,13 +36,64 @@ struct GemmaEngine: EventEngine {
                     .map { dir.appendingPathComponent($0).path }
             }
         }
-        // Meglio un modello piccolo: 1b prima di tutto.
-        return found.sorted { ($0.contains("1b") ? 0 : 1, $0) < ($1.contains("1b") ? 0 : 1, $1) }.first
+        // Meglio un modello piccolo: 1b prima di tutto. Quelli nelle cartelle delle app prima, poi le cache di llama.cpp.
+        func smallest(_ paths: [String]) -> String? {
+            paths.sorted { ($0.contains("1b") ? 0 : 1, $0) < ($1.contains("1b") ? 0 : 1, $1) }.first
+        }
+        return smallest(found) ?? smallest(cachedModels())
     }
 
+    /// I Gemma GGUF che llama.cpp ha scaricato con -hf (anche per Type with me): le versioni recenti nella cache di
+    /// Hugging Face (~/.cache/huggingface/hub/models--<org>--<repo>/snapshots/<revisione>/<file>.gguf), le vecchie in
+    /// ~/Library/Caches/llama.cpp. Niente download: solo quello che c'è già.
+    static func cachedModels() -> [String] {
+        let fm = FileManager.default
+        let env = ProcessInfo.processInfo.environment
+        var found: [String] = []
+        func isGemma(_ name: String) -> Bool {
+            let n = name.lowercased()
+            return n.hasSuffix(".gguf") && n.contains("gemma") && !n.hasPrefix("mmproj")
+        }
+        let hub: URL
+        if let h = env["HF_HUB_CACHE"], !h.isEmpty {
+            hub = URL(fileURLWithPath: (h as NSString).expandingTildeInPath)
+        } else if let h = env["HF_HOME"], !h.isEmpty {
+            hub = URL(fileURLWithPath: (h as NSString).expandingTildeInPath).appendingPathComponent("hub")
+        } else {
+            hub = fm.homeDirectoryForCurrentUser.appendingPathComponent(".cache/huggingface/hub")
+        }
+        for repo in (try? fm.contentsOfDirectory(atPath: hub.path)) ?? []
+        where repo.hasPrefix("models--") && repo.lowercased().contains("gemma") {
+            let snapshots = hub.appendingPathComponent(repo).appendingPathComponent("snapshots")
+            for revision in (try? fm.contentsOfDirectory(atPath: snapshots.path)) ?? [] {
+                let dir = snapshots.appendingPathComponent(revision)
+                for file in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] where isGemma(file) {
+                    // fileExists segue il collegamento al blob: se il download non è finito non conta.
+                    let path = dir.appendingPathComponent(file).path
+                    if fm.fileExists(atPath: path) { found.append(path) }
+                }
+            }
+        }
+        var llamaCaches: [URL] = []
+        if let c = env["LLAMA_CACHE"], !c.isEmpty { llamaCaches.append(URL(fileURLWithPath: (c as NSString).expandingTildeInPath)) }
+        if let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask).first {
+            llamaCaches.append(caches.appendingPathComponent("llama.cpp"))
+        }
+        for dir in llamaCaches {
+            for file in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] where isGemma(file) {
+                found.append(dir.appendingPathComponent(file).path)
+            }
+        }
+        return found
+    }
+
+    /// llama-completion: Homebrew, oppure la build ufficiale di llama.cpp scompattata a mano (sui Mac Intel, dove
+    /// Homebrew non si installa più, in ~/.local/llama.cpp come per Type with me).
     static func findBinary() -> String? {
         let fm = FileManager.default
-        for p in ["/opt/homebrew/bin/llama-completion", "/usr/local/bin/llama-completion"]
+        let home = fm.homeDirectoryForCurrentUser.path
+        for p in ["/opt/homebrew/bin/llama-completion", "/usr/local/bin/llama-completion",
+                  home + "/.local/llama.cpp/llama-completion", home + "/.local/bin/llama-completion"]
         where fm.isExecutableFile(atPath: p) { return p }
         return nil
     }
