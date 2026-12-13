@@ -2,8 +2,8 @@
 
 # Cask di Eventi per il tap GGuidotz/homebrew-tap. Version e sha256 li aggiorna release.sh.
 cask "eventi" do
-  version "0.2.1"
-  sha256 "9681e7636576c74a82edb87d030f123e380846174306d4f6ead4e464edce82ea"
+  version "0.2.2"
+  sha256 "33be43004b702e15416a77c86427a0a61ae042b7b9bd4173d5352f6ac25acdf0"
 
   url "https://github.com/GGuidotz/eventi/releases/download/v#{version}/Eventi-#{version}.dmg"
   name "Eventi"
