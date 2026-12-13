@@ -30,7 +30,7 @@
 "disponibile" = "available";
 "non disponibile: attivala in Impostazioni di Sistema" = "not available: turn it on in System Settings";
 "trovato" = "found";
-"non trovato: brew install llama.cpp" = "not found: brew install llama.cpp";
+"non trovato: brew install llama.cpp, o sui Mac Intel la build macos-x64 in ~/.local/llama.cpp" = "not found: brew install llama.cpp, or on Intel Macs the macos-x64 build in ~/.local/llama.cpp";
 "Modello Gemma" = "Gemma model";
 "non trovato (Cotypist o Type with me)" = "not found (Cotypist or Type with me)";
 "Scegli…" = "Choose…";

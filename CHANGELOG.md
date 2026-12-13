@@ -1,3 +1,11 @@
+## 0.2.2 · 2026-12-13
+
+Gemma anche con il modello nella cache di llama.cpp e sui Mac Intel senza Homebrew.
+
+### Miglioramenti
+- **Modello Gemma trovato anche nella cache di llama.cpp**: ~/.cache/huggingface/hub (versioni recenti) e ~/Library/Caches/llama.cpp, dopo le cartelle di Cotypist e Type with me.
+- **llama-completion trovato anche in ~/.local/llama.cpp e ~/.local/bin**, dove si scompatta la build per Intel di llama.cpp (sui Mac Intel Homebrew non si installa più).
+
 ## 0.2.1 · 2026-11-24
 
 Una veste nuova: forme, colori e movimenti di Sguardo, il sistema di design comune alle nostre app.

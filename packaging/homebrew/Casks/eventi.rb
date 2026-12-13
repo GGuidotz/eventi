@@ -34,6 +34,8 @@ cask "eventi" do
   caveats <<~EOS
     Gemma runs through llama.cpp, which Eventi does not include:
       brew install llama.cpp
+    On Intel Macs Homebrew no longer installs: unpack llama-<build>-bin-macos-x64.tar.gz from
+    https://github.com/ggml-org/llama.cpp/releases into ~/.local/llama.cpp instead.
     Apple Intelligence and the rule engine work without it.
   EOS
 end
